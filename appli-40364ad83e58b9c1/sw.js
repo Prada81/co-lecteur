@@ -1,5 +1,5 @@
-// Copie hors ligne de l'appli CO Espoirs (version 2026-12-01T15:15:00.852Z).
-const CACHE = "co-espoirs-2026-12-01T15:15:00.852Z";
+// Copie hors ligne de l'appli CO Espoirs (version 2026-12-02T13:39:12.086Z).
+const CACHE = "co-espoirs-2026-12-02T13:39:12.086Z";
 const FICHIERS = ["./", "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-512-masque.png", "apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -7,6 +7,11 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) { return; }
   if (url.pathname.endsWith("/version.json")) { return; }
+  // Morceaux du coffre (Cloudflare) : nom unique par version → la copie du téléphone d'abord, sinon le réseau (et on la garde).
+  if (url.pathname.endsWith(".bin")) {
+    e.respondWith(caches.open(CACHE).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((x) => { if (x.ok) { c.put(e.request, x.clone()); } return x; }))));
+    return;
+  }
   // Sur Cloudflare : les vidéos (lues par morceaux) et le dépôt passent directement ; la reconnexion
   // à Cloudflare Access (?connexion=…) aussi, pour suivre sa page de connexion.
   if (url.pathname.includes("/videos/") || url.pathname.includes("/depot")) { return; }
