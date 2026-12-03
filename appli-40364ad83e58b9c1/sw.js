@@ -1,5 +1,5 @@
-// Copie hors ligne de l'appli CO Espoirs (version 2026-12-03T18:22:05.076Z).
-const CACHE = "co-espoirs-2026-12-03T18:22:05.076Z";
+// Copie hors ligne de l'appli CO Espoirs (version 2026-12-03T19:39:00.204Z).
+const CACHE = "co-espoirs-2026-12-03T19:39:00.204Z";
 const FICHIERS = ["./", "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-512-masque.png", "apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
